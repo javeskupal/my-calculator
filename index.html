@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login and calculator app</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      perspective: 1200px;
+    }
+
+    /* Fullscreen video background */
+    #bgVideo {
+      position: fixed;
+      top: 0;
+      left: 0;
+      min-width: 100%;
+      min-height: 100%;
+      object-fit: cover;
+      z-index: -1;
+    }
+
+    /* ===== Generic Container ===== */
+    .container {
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+      width: 320px;
+      text-align: center;
+      transition: opacity 0.6s, transform 0.6s;
+      animation: float 3s ease-in-out infinite;
+      z-index: 2;
+      position: relative;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    /* Slide animations */
+    .slide-in { animation: slideIn 0.6s forwards; }
+    .slide-out { animation: slideOut 0.6s forwards; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-50px); }
+    }
+
+    h2 { margin-bottom: 15px; }
+
+    /* Input styling */
+    input {
+      width: 90%;
+      padding: 12px;
+      margin: 8px 0;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      background: rgba(255,255,255,0.8);
+      color: #222;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    input::placeholder {
+      color: #555;
+    }
+    input:focus {
+      border: 1px solid #00bfff;
+      box-shadow: 0 0 8px rgba(0, 191, 255, 0.7);
+      outline: none;
+    }
+
+    /* Buttons */
+    button {
+      width: 95%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(45deg, #5a00a3, #0077ff);
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    button:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 5px 15px rgba(128, 0, 255, 0.5);
+    }
+    button:active {
+      transform: scale(0.9);
+      animation: bounce 0.4s;
+    }
+    @keyframes bounce {
+      0% { transform: scale(0.9); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .hidden { display: none; }
+
+    .link {
+      font-size: 14px;
+      color: #0077ff;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* ======================== */
+    /* LOGIN SCREEN (Light) */
+    /* ======================== */
+    #loginScreen {
+      background: linear-gradient(135deg, rgba(1, 1, 2, 0.966), rgba(67, 65, 68, 0.774));
+      color: #f3eded;
+    }
+    #loginScreen h2 {
+      color: #eaedf0;
+    }
+
+    /* ======================== */
+    /* SIGNUP SCREEN (Dark) */
+    /* ======================== */
+    #signupScreen {
+      background: linear-gradient(135deg, rgba(1, 1, 2, 0.966), rgba(67, 65, 68, 0.774));
+      color: white;
+    }
+
+    /* ======================== */
+    /* CALCULATOR (neon theme) */
+    /* ======================== */
+    #calcScreen {
+      background: rgba(0,0,0,0.9);
+      color: #00ff99;
+    }
+
+    .calculator {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .calculator input {
+      grid-column: span 4;
+      text-align: right;
+      font-size: 22px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #000000;
+      color: #00ff99;
+      border: 1px solid #00cc88;
+      margin-bottom: 10px;
+    }
+
+    .calculator button {
+      font-size: 18px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #111111;
+      color: #00ff99;
+      opacity: 0;
+      transform: translateY(-200px) rotateX(90deg) scale(0.6);
+      transform-origin: top center;
+    }
+
+    .calculator button.fall {
+      animation: fallIn3D 0.8s forwards;
+    }
+    @keyframes fallIn3D {
+      0% {
+        opacity: 0;
+        transform: translateY(-200px) rotateX(90deg) scale(0.6);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(20px) rotateX(-20deg) scale(1.1);
+      }
+      70% {
+        transform: translateY(-10px) rotateX(10deg) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotateX(0deg) scale(1);
+      }
+    }
+
+    .calculator button:hover {
+      background: #00cc88;
+      color: black;
+      transform: scale(1.05);
+      box-shadow: 0 0 15px #00ff99;
+    }
+    .calculator button:active {
+      transform: scale(0.9);
+      box-shadow: 0 0 25px #00ff99;
+    }
+
+    .logout { background: rgb(10, 18, 41); }
+    .logout:hover { background: rgb(15, 15, 36); }
+
+    /* Credit link styling */
+    .credit {
+      position: absolute;
+      bottom: 10px;
+      font-size: 12px;
+      color: white;
+      text-align: center;
+      width: 100%;
+      z-index: 2;
+    }
+    .credit a {
+      color: #00ccff;
+      text-decoration: none;
+    }
+    .credit a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background Video -->
+<video autoplay muted loop id="bgVideo">
+  <source src="stock-video-dollars-slowly-falling-black-background-rain-banknotes-dollar-background-loop.mp4" type="video/mp4">
+</video>
+
+<!-- LOGIN SCREEN -->
+<div class="container slide-in" id="loginScreen">
+  <h2>Login</h2>
+  <input type="email" id="loginEmail" placeholder="Enter Email">
+  <input type="password" id="loginPassword" placeholder="Enter Password">
+  <button onclick="login()">Login</button>
+  <p>Don’t have an account? <span class="link" onclick="showSignup()">Sign Up</span></p>
+</div>
+
+<!-- SIGNUP SCREEN -->
+<div class="container hidden" id="signupScreen">
+  <h2>Create Account</h2>
+  <input type="email" id="signupEmail" placeholder="Enter Email">
+  <input type="password" id="signupPassword" placeholder="Enter Password">
+  <input type="password" id="confirmPassword" placeholder="Confirm Password">
+  <button onclick="signup()">Sign Up</button>
+  <p>Already registered? <span class="link" onclick="showLogin()">Login here</span></p>
+</div>
+
+<!-- CALCULATOR SCREEN -->
+<div class="container hidden" id="calcScreen">
+  <h2>Calculator</h2>
+  <div class="calculator">
+    <input type="text" id="display" disabled>
+    <button onclick="appendValue('7')">7</button>
+    <button onclick="appendValue('8')">8</button>
+    <button onclick="appendValue('9')">9</button>
+    <button onclick="appendValue('+')">+</button>
+    <button onclick="appendValue('4')">4</button>
+    <button onclick="appendValue('5')">5</button>
+    <button onclick="appendValue('6')">6</button>
+    <button onclick="appendValue('-')">-</button>
+    <button onclick="appendValue('1')">1</button>
+    <button onclick="appendValue('2')">2</button>
+    <button onclick="appendValue('3')">3</button>
+    <button onclick="appendValue('*')">*</button>
+    <button onclick="appendValue('0')">0</button>
+    <button onclick="appendValue('%')">%</button>
+    <button onclick="clearDisplay()">C</button>
+    <button onclick="calculate()">=</button>
+  </div>
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<!-- Credit link -->
+<p class="credit">
+  <a href="https://pikbest.com/backgrounds/falling-money-off-a-dark-background_9479026.html" target="_blank">
+    Free backgrounds from pikbest.com
+  </a>
+</p>
+
+<script>
+  function showSignup() {
+    const login = document.getElementById("loginScreen");
+    const signup = document.getElementById("signupScreen");
+    login.classList.add("slide-out");
+    setTimeout(() => {
+      login.classList.add("hidden");
+      login.classList.remove("slide-out");
+      signup.classList.remove("hidden");
+      signup.classList.add("slide-in");
+    }, 600);
+  }
+
+  function showLogin() {
+    const signup = document.getElementById("signupScreen");
+    const login = document.getElementById("loginScreen");
+    signup.classList.add("slide-out");
+    setTimeout(() => {
+      signup.classList.add("hidden");
+      signup.classList.remove("slide-out");
+      login.classList.remove("hidden");
+      login.classList.add("slide-in");
+    }, 600);
+  }
+
+  function signup() {
+    const email = document.getElementById("signupEmail").value;
+    const password = document.getElementById("signupPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (!email || !password || !confirmPassword) {
+      alert("Please fill out all fields.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      alert("Passwords do not match.");
+      return;
+    }
+
+    localStorage.setItem("userEmail", email);
+    localStorage.setItem("userPassword", password);
+
+    alert("Account created successfully! Please login.");
+    showLogin();
+  }
+
+  function login() {
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+    const storedEmail = localStorage.getItem("userEmail");
+    const storedPassword = localStorage.getItem("userPassword");
+
+    if (email === storedEmail && password === storedPassword) {
+      document.getElementById("loginScreen").classList.add("hidden");
+      const calc = document.getElementById("calcScreen");
+      calc.classList.remove("hidden");
+      calc.classList.add("slide-in");
+
+      const buttons = calc.querySelectorAll(".calculator button");
+      buttons.forEach((btn, i) => {
+        setTimeout(() => btn.classList.add("fall"), i * 150);
+      });
+
+    } else {
+      alert("Invalid email or password.");
+    }
+  }
+
+  function logout() {
+    const calc = document.getElementById("calcScreen");
+    calc.classList.add("slide-out");
+    setTimeout(() => {
+      calc.classList.add("hidden");
+      calc.classList.remove("slide-out");
+      const login = document.getElementById("loginScreen");
+      login.classList.remove("hidden");
+      login.classList.add("slide-in");
+    }, 600);
+
+    document.getElementById("loginEmail").value = "";
+    document.getElementById("loginPassword").value = "";
+    clearDisplay();
+  }
+
+  function appendValue(value) {
+    document.getElementById("display").value += value;
+  }
+  function clearDisplay() {
+    document.getElementById("display").value = "";
+  }
+  function calculate() {
+    try {
+      const result = eval(document.getElementById("display").value);
+      document.getElementById("display").value = result;
+    } catch {
+      alert("Invalid Expression");   
+    }
+  }
+</script>
+
+</body>
+</html>
